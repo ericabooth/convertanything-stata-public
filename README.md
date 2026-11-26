@@ -35,6 +35,12 @@ That line walks `raw/`, mirrors its folder tree into `converted/`, saves every E
 ## Install
 
 ```stata
+ssc install convertanything
+```
+
+To install the development version from this repository instead:
+
+```stata
 net install convertanything, from("https://raw.githubusercontent.com/ericabooth/convertanything-stata-public/main/") replace force
 discard
 which convertanything
