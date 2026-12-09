@@ -1620,6 +1620,9 @@ void _cva_qgscan(string scalar fname, string scalar dl)
 
     st_local("qg_ml", "0")
     st_local("qg_hit", "0")
+    // no rows (a header-only file): nothing to scan, and strpos() on an
+    // empty column is a conformability error
+    if (st_nobs() == 0) return
     k = st_nvar()
     bestr = bestj = .
     found = 0
