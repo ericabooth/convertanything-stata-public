@@ -1,5 +1,5 @@
 *==============================================================================*
-* test_convertanything.do -- test battery for convertanything 1.3.1
+* test_convertanything.do -- test battery for convertanything 1.3.2
 *
 * Run:  stata-mp -b do test_convertanything.do ["/path/to/pkg" ["/work/dir"]]
 *   arg 1: folder holding convertanything.ado (default: found on the adopath)
@@ -851,6 +851,30 @@ assert "`qg_status'" == "forced" & `qg_nread' == 1 & _N == 1
 _cva_qguard "`s28'/mltab.tab", varnames(1)
 assert "`qg_status'" == "multiline" & _N == 2
 di as res "TEST 28 OK: stray-quote rule (multi-line kept, stray quote warned, both, clean, tab)"
+
+*--- (29) a header-only text file converts to an empty dataset (1.3.2) -----*
+local s29 "`root'/hdronly"
+mkdir "`s29'"
+file open h using "`s29'/hdr.csv", write replace
+file write h "id,name,score" _n
+file close h
+convertanything using "`s29'/hdr.csv", replace clear
+confirm file "`s29'/hdr.dta"
+use "`s29'/hdr.dta", clear
+assert _N == 0
+* with destring every column is first read as text; in 1.3.1 the
+* stray-quote scan hit a Mata conformability error (r(3200)) on the empty
+* columns, and the command printed a false note that strict quote parsing
+* had failed before reading the file again with loose quoting
+local lg "`root'/l29.log"
+log using "`lg'", text replace name(t29)
+convertanything using "`s29'/hdr.csv", replace clear destring
+log close t29
+local t "strict quote parsing failed"
+mata: assert(!cat_inlog("lg", "t"))
+use "`s29'/hdr.dta", clear
+assert _N == 0 & c(k) == 3
+di as res "TEST 29 OK: header-only csv converts to an empty dataset, with and without destring"
 
 * ----- cleanup (Stata/Mata only) ----------------------------------------------
 clear

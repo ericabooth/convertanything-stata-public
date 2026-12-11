@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.3.1  09nov2026  Author: Eric A. Booth}{...}
+{* *! version 1.3.2  11dec2026  Author: Eric A. Booth}{...}
 {vieweralsosee "[D] import delimited" "help import delimited"}{...}
 {vieweralsosee "[D] import excel" "help import excel"}{...}
 {vieweralsosee "[D] infile (free format)" "help infile1"}{...}
@@ -646,7 +646,9 @@ a quoted field may contain line breaks; a file that strict quoting cannot read
 is read again with loose quoting and a note.  Version 1.3.1 adds the
 stray-quote rule and {opt strictquotes} (see {help convertanything##quotes:Stray quotes});
 in 1.3, a stray quote silently merged rows and only a note about line breaks
-was printed.{p_end}
+was printed.  Version 1.3.2 no longer prints a false note that strict quote parsing
+failed (rc=3200) for a header-only text file (column names and no data rows)
+read with {opt destring}.{p_end}
 
 {pstd}
 {ul:Output names, tags and replace}
@@ -759,7 +761,7 @@ are gone; they were never callable from outside the ado-file.{p_end}
 {title:Author}
 
 {pstd}
-Eric A. Booth{break}
+Eric A. Booth, Sr Researcher{break}
 Texas 2036{break}
 Email: {browse "mailto:eric.a.booth@gmail.com":eric.a.booth@gmail.com}{break}
 GitHub: {browse "https://www.github.com/ericabooth":www.github.com/ericabooth}

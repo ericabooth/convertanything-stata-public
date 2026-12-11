@@ -1,7 +1,13 @@
-*! version 1.3.1  09nov2026
+*! version 1.3.2  11dec2026
 *! convertanything: convert a file, or a folder tree of csv/txt/tab/xls/xlsx/dta/raw
 *! files, to Stata .dta datasets
-*! Author: Eric A. Booth (eric.a.booth@gmail.com)
+*! Author: Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
+*!
+*! v1.3.2 changes vs v1.3.1:
+*!   - A header-only text file (column names, no data rows) read with every
+*!     column as text (destring, or the leading-zero check) no longer prints
+*!     a false note that strict quote parsing failed (rc=3200); the
+*!     stray-quote scan now skips a file with no rows.
 *!
 *! v1.3.1 changes vs v1.3:
 *!   - Text files follow a stray-quote rule (shared with combineall and

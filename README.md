@@ -2,7 +2,7 @@
 
 **One Stata command to turn a folder of mixed-format files into `.dta` datasets.**
 
-Version 1.3.1 (9 November 2026).
+Version 1.3.2 (11 December 2026).
 
 `convertanything` picks the right importer for each file (`import delimited`, `import excel`, `use`, `infile`) and saves the result as a `.dta`. Point it at a single file, a folder, or a whole nested tree.
 
@@ -150,6 +150,10 @@ See `help convertanything` for the full reference, including the naming rules, t
 - **Large text files** are scanned for encoding and code columns in their first 64 MB; give `encoding()` or `destring` to be safe with bigger files.
 
 ---
+
+## Changes in version 1.3.2
+
+- A header-only text file (column names and no data rows) read with `destring` no longer prints a false note that strict quote parsing failed (rc=3200). The stray-quote scan now skips a file with no rows; 1.3.1 hit a Mata conformability error there and read the file a second time.
 
 ## Changes in version 1.3.1
 
