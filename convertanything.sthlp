@@ -50,7 +50,7 @@ current folder ({cmd:.}).
 {syntab:Reading}
 {synopt:{opt all:sheets}}save every Excel worksheet as its own .dta{p_end}
 {synopt:{opt nofirst:row}}the first row is data, not variable names (text and Excel files){p_end}
-{synopt:{opt first:row}}text files: the first row is variable names, even if it holds only numbers{p_end}
+{synopt:{opt first:row}}text files: the first row is variable names, even if it contains only numbers{p_end}
 {synopt:{opt enc:oding(name)}}encoding of csv, txt and tab files; default {cmd:utf-8}, with a check (see {help convertanything##encoding:Encoding}){p_end}
 {synopt:{opt strictq:uotes}}text files: skip the stray-quote rule; keep strict quote binding, no fallback (see {help convertanything##quotes:Stray quotes}){p_end}
 
@@ -86,7 +86,7 @@ a problem.
 
 {pstd}
 Before a text file (.csv, .txt, .tab) is imported, the command scans it for three
-problems that {cmd:import delimited} would otherwise cause without a word: text
+problems that {cmd:import delimited} would otherwise cause silently: text
 that is not UTF-8, a first row that is data rather than variable names, and
 columns of zero-padded codes such as {cmd:01} or {cmd:00123}.  Each finding is
 handled as described in {help convertanything##text:Remarks: text files} and is
@@ -99,8 +99,8 @@ everywhere, including UNC paths ({cmd://server/share}).  A leading {cmd:~} is
 replaced by the HOME folder (USERPROFILE on Windows when HOME is not set).
 
 {pstd}
-The data in memory are replaced: after the run, memory holds the last dataset
-read.  Like {cmd:use}, the command refuses with r(4) when the data in memory
+The data in memory are replaced: after the run, the last dataset read is in
+memory.  Like {cmd:use}, the command stops with r(4) when the data in memory
 have changed since they were last saved, unless you specify {opt clear}.
 
 
@@ -148,14 +148,14 @@ Without {opt allsheets}, only the first worksheet is read and saved as
 {it:file}{cmd:.dta}.  Empty worksheets are skipped with a message.
 
 {phang}
-{opt nofirstrow} says that the first row is data.  Text files are then read with
+{opt nofirstrow} specifies that the first row is data.  Text files are then read with
 {cmd:varnames(nonames)} and their variables are named v1, v2, v3, ...; Excel files
 are read without {cmd:firstrow} and their variables are named A, B, C, ....
 {opt nofirstrow} turns off the header check described under
 {help convertanything##header:First row}.
 
 {phang}
-{opt firstrow} says that the first row of a text file holds the variable names,
+{opt firstrow} specifies that the first row of a text file contains the variable names,
 even when every field in it is a number.  Use it for a file whose column names
 are years or other numbers ({cmd:2019,2020,2021}); without it such a row is read
 as data.  The file is read with {cmd:varnames(1)}; a name that is not a legal
@@ -193,7 +193,7 @@ lowercases the names it reads, so collisions mostly arise in Excel and .dta
 sources.
 
 {phang}
-{opt destring} converts text variables that hold numbers to numeric, removing
+{opt destring} converts text variables that contain numbers to numeric, removing
 {cmd:$} signs and thousands commas.  To protect codes and identifiers, a text
 variable is kept as text if any value starts with a zero followed by a digit
 ({cmd:00123}) or has more than 15 digits.  A variable is also kept as text if it
@@ -258,7 +258,7 @@ safe.
 Windows-1252 (common for older exports and for files saved from Excel on
 Windows) is read as UTF-8, every accented character is silently dropped:
 {cmd:Pe}{c n~}{cmd:itas} becomes {cmd:Peitas}.  The scan counts the byte
-sequences that are not valid UTF-8 and checks whether the file also holds valid
+sequences that are not valid UTF-8 and checks whether the file also contains valid
 UTF-8 accented characters.  Then:
 
 {phang2}
@@ -290,7 +290,7 @@ given without a check.{p_end}
 
 {marker header}{...}
 {pstd}
-{ul:First row.}  By default the first row of a text file holds the variable names
+{ul:First row.}  By default the first row of a text file contains the variable names
 ({cmd:varnames(1)}).  A file without a header row would then lose its first data
 row, silently.  So, unless {opt firstrow} or {opt nofirstrow} is given, the scan
 splits the first non-empty row into fields (honoring double quotes) and also
@@ -332,7 +332,7 @@ value starts with a zero followed by a digit, and every value is a number or
 empty, is a code column.  The file is then read again with only the code columns
 as text ({cmd:stringcols()}), so all other columns get their usual numeric
 types, and a note lists the code columns.  Values such as {cmd:0.5} do not count
-as zero-padded.  A column that also holds text ({cmd:NA}, {cmd:x}) is read as
+as zero-padded.  A column that also contains text ({cmd:NA}, {cmd:x}) is read as
 text by {cmd:import delimited} anyway, so its zeros are kept without being
 listed.  Files with no zero-padded field are read once, as before.  With
 {opt destring}, every column is read as text and the ID rules of {opt destring}
@@ -359,20 +359,20 @@ o  If no string cell contains a line break, the strict result is kept.  The
 file is read once and nothing is printed.{p_end}
 {p 8 10 2}
 o  Otherwise each cell that contains a line break is split at its line
-breaks.  A line after the first {it:looks like a data row} when it holds at
+breaks.  A line after the first {it:looks like a data row} when it contains at
 least {it:k}-1 delimiters, where {it:k} is the number of columns of the strict
 read and the delimiter is the one of comma, tab, semicolon, or pipe that
 splits the file's first line into {it:k} fields.  When {it:k} <= 2 that test is
 too weak, so the line must also start with an id-like token (digits,
 optionally after up to four letters and a {cmd:_} or {cmd:-}, such as
 {cmd:17}, {cmd:Q12}, {cmd:id_003}, or {cmd:2024-001}), and the first column of
-the file must hold such values.{p_end}
+the file must contain such values.{p_end}
 {p 8 10 2}
 o  If any line looks like a data row, a stray quote joined rows.  A
 {cmd:WARNING} note names the file, the row and column of the strict read
 where the joined cell starts, and the strict and loose row counts, and the
 file is read again with the default loose binding; that result is saved.
-Every row survives, but the cell that holds the stray quote runs to the end of
+Every row survives, but the cell that contains the stray quote runs to the end of
 its line, so repair that line upstream.{p_end}
 {p 8 10 2}
 o  If no line looks like a data row, the line breaks are genuine multi-line
@@ -383,7 +383,7 @@ is printed.{p_end}
 A file with both a genuine multi-line field and a stray quote gets the
 warning and the loose result: the stray-quote reading wins, so the multi-line
 field splits too.  Repair the stray quote upstream.  A genuine multi-line field
-whose later line happens to hold {it:k}-1 delimiters (for example, a second line
+whose later line happens to contain {it:k}-1 delimiters (for example, a second line
 with two commas in a three-column file) is also read as a stray quote; specify
 {opt strictquotes} for such a file.  The same rule, with the same logic, is used
 by {cmd:combineall} and {cmd:cxchangelog}.
@@ -475,7 +475,7 @@ names the file written instead.{p_end}
 {ul:Rerunning over version 1.2 outputs.}  Outputs written by version 1.2 have no
 tag, so a rerun in place keeps them and writes {it:name}{cmd:_}{it:ext}{cmd:.dta}
 beside them.  This is deliberate: an untagged {it:name}{cmd:.dta} could just as
-well be your own dataset, and the command cannot tell the two apart.  Later
+well be your own dataset, and without a tag the two cannot be told apart.  Later
 reruns find their own tagged {it:name}{cmd:_}{it:ext}{cmd:.dta} and update it
 with {opt replace}.  To go back to the plain names, move or delete the old
 {it:name}{cmd:.dta} files and rerun with {opt replace}; the new outputs are then
@@ -661,7 +661,7 @@ o  Version 1.2 saved every source as {it:name}{cmd:.dta}, so {cmd:survey.csv},
 every name unique within a run.{p_end}
 
 {phang2}
-o  Every output now carries the tag {cmd:_dta[convertanything]}.  In the source
+o  Every output now has the tag {cmd:_dta[convertanything]}.  In the source
 folder, only a tagged output from the same source is overwritten.  So a rerun
 in place over version 1.2 outputs writes {it:name}{cmd:_}{it:ext}{cmd:.dta}
 beside them, with a note; see
