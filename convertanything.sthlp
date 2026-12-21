@@ -757,6 +757,18 @@ o  The internal programs {cmd:ProcessFile} and {cmd:PostProcess} of version 1.1
 are gone; they were never callable from outside the ado-file.{p_end}
 
 
+{title:Companion book}
+
+{pstd}
+{cmd:convertanything} is used in Chapter 4 of:{p_end}
+
+{phang}
+Booth, E. A., and E. Teas.  January 2027.
+{it:Applied Program Evaluation Using Stata: A Practical Workflow from Data to}
+{it:Deliverables}.  Austin, TX: Applied Evidence Press.
+{browse "https://ericabooth.github.io/applied-evaluation-stata/"}{p_end}
+
+
 {marker author}{...}
 {title:Author}
 
