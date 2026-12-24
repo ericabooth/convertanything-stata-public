@@ -177,7 +177,7 @@ Calls written for 1.2 run unchanged, but results can differ. In short (the help 
 
 ## Testing
 
-`test_convertanything.do` builds its fixtures in a scratch folder, runs 28 tests, and removes the folder again, using only Stata and Mata (no shell commands). Tests 22 to 28 cover the header check, encoding detection, reruns over 1.2 outputs, code columns, lock files, `cleannames` order, and the stray-quote rule (multi-line answer, stray inch mark, both in one file, clean file, tab-delimited files). It passes on Stata 16.1 and StataNow 19.5:
+`test_convertanything.do` builds its fixtures in a scratch folder, runs 29 tests, and removes the folder again, using only Stata and Mata (no shell commands). Tests 22 to 29 cover the header check, encoding detection, reruns over 1.2 outputs, code columns, lock files, `cleannames` order, the stray-quote rule (multi-line answer, stray inch mark, both in one file, clean file, tab-delimited files), and a header-only file. It passes on Stata 16.1 and StataNow 19.5:
 
 ```stata
 do test_convertanything.do "/path/to/package" "/path/to/scratch"
