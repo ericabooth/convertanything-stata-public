@@ -151,27 +151,24 @@ See `help convertanything` for the full reference, including the naming rules, t
 
 ---
 
-## Changes in version 1.3.2
+## Changelog
 
-- A header-only text file (column names and no data rows) read with `destring` no longer prints a false note that strict quote parsing failed (rc=3200). The stray-quote scan now skips a file with no rows; 1.3.1 hit a Mata conformability error there and read the file a second time.
+- **1.3.2** (2026-12-11): text files that have a header row and no data rows are read once, with or without `destring`.
+- **1.3.1** (2026-11-09): text files follow the stray-quote rule above. New option `strictquotes` keeps strict binding with no fallback.
+- **1.3** (2026-11-09): files are listed before anything is written, every file gets a status and a reason, and counts go to `r()`. New options `encoding()`, `firstrow`, and `nofirstrow`.
 
-## Changes in version 1.3.1
+### Moving from version 1.2
 
-- Text files follow the stray-quote rule above. In 1.3 a stray unmatched quote silently merged the rows after it into one cell, and the only sign was a note that some rows had line breaks inside quoted fields; that note is gone, genuine multi-line fields are kept silently, and a stray quote gets a `WARNING` note and the loose result.
-- New option `strictquotes` keeps strict binding with no fallback.
+Calls written for 1.2 run unchanged, and results can differ. The help file lists every difference. In short:
 
-## Changes from version 1.2
-
-Calls written for 1.2 run unchanged, but results can differ. In short (the help file lists every change):
-
-- Text files are read as UTF-8 (1.2 used latin1 under `version 16`, so UTF-8 accents became mojibake); invalid UTF-8 is detected and read as latin1/windows-1252 or warned about.
-- The first row is the header by default; an all-number first row is read as data with a note; `firstrow` and `nofirstrow` are new.
+- Text files are read as UTF-8. A file that is not valid UTF-8 is read as latin1 or windows-1252 with a note.
+- The first row is the header by default. A first row of numbers only is read as data, with a note.
 - Zero-padded code columns stay text.
-- Same-named sources get suffixed outputs; outputs are tagged; untagged `.dta` files in the source folder (including 1.2 outputs) are never overwritten.
-- Existing outputs are skipped without `replace` instead of stopping the batch; every file is reported; counts go to `r()`.
-- Changed data in memory without `clear` stop the run with r(4) before anything is written (1.2 silently converted only the first file, or none).
-- Only Excel lock files and AppleDouble files are ignored; extensions match regardless of case; `recursive` never enters `saving()`.
-- `destring` keeps ID-like text; `cleannames` resolves collisions with suffixes.
+- Sources with the same name get suffixed outputs, every output is tagged, and an untagged `.dta` file in the source folder (including a 1.2 output) is never overwritten.
+- An existing output is skipped unless you give `replace`, and the run goes on.
+- Without `clear`, changed data in memory stop the run with r(4) before anything is written.
+- Excel lock files and AppleDouble files are ignored, extensions match regardless of case, and `recursive` never enters `saving()`.
+- `destring` keeps ID-like text, and `cleannames` resolves collisions with suffixes.
 
 ---
 

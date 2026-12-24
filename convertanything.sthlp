@@ -16,7 +16,8 @@
 {viewerjumpto "Messages and errors" "convertanything##messages"}{...}
 {viewerjumpto "Examples" "convertanything##examples"}{...}
 {viewerjumpto "Stored results" "convertanything##results"}{...}
-{viewerjumpto "Changes from version 1.2" "convertanything##compat"}{...}
+{viewerjumpto "Changes" "convertanything##changes"}{...}
+{viewerjumpto "Moving from version 1.2" "convertanything##compat"}{...}
 {viewerjumpto "Author" "convertanything##author"}{...}
 {title:Title}
 
@@ -605,101 +606,95 @@ failed:
 {pstd}
 {cmd:r(N_files)} = {cmd:r(N_converted)} + {cmd:r(N_skipped)} + {cmd:r(N_failed)}.
 A workbook with {opt allsheets} counts as converted if at least one worksheet was
-saved.  Version 1.2 stored nothing in {cmd:r()}.
+saved.
+
+
+{marker changes}{...}
+{title:Changes}
+
+{phang}1.3.2 (11dec2026): text files that have a header row and no data rows are
+read once, with or without {opt destring}.{p_end}
+
+{phang}1.3.1 (09nov2026): text files follow the stray-quote rule (see
+{help convertanything##quotes:Stray quotes}).  New option {opt strictquotes}.{p_end}
+
+{phang}1.3 (09nov2026): files are listed before anything is written, every file
+gets a status and a reason, and counts go to {cmd:r()}.  New options
+{opt encoding()}, {opt firstrow}, and {opt nofirstrow}.{p_end}
 
 
 {marker compat}{...}
-{title:Changes from version 1.2}
+{title:Moving from version 1.2}
 
 {pstd}
 Calls written for version 1.2 run unchanged; no option was removed or renamed.
-The results can differ, and this section lists every difference.
+Results can differ in the ways listed here.
 
 {pstd}
 {ul:Reading text files}
 
 {phang2}
-o  {ul:Encoding.}  Version 1.2 read text files with the encoding that
-{cmd:version 16} implies, latin1, so UTF-8 files lost their accented characters
-on every Stata version ({cmd:Pe}{c n~}{cmd:itas} became {cmd:Pe}{c A~}{c 177}{cmd:itas}).
-Version 1.3 reads UTF-8 by default, adds {opt encoding()}, and checks each file:
-a file that is not valid UTF-8 is read as latin1 or windows-1252 with a note,
-and a file that mixes encodings, or is read as UTF-8 by request despite invalid
-bytes, gets a warning.  See {help convertanything##encoding2:Encoding}.{p_end}
+o  {ul:Encoding.}  Text files are read as UTF-8 by default (latin1 in 1.2), and
+{opt encoding()} sets another encoding.  A file that is not valid UTF-8 is read
+as latin1 or windows-1252 with a note, and a file that mixes encodings, or is
+read as UTF-8 by request despite invalid bytes, gets a warning.  See
+{help convertanything##encoding2:Encoding}.{p_end}
 
 {phang2}
-o  {ul:Header row.}  Version 1.2 let {cmd:import delimited} guess whether the
-first row was a header, and that guess can take the header for data when every
-column is text, so the header became the first observation.  Version 1.3 uses
-the first row as variable names by default, reads a first row of numbers only
-as data with a note, notes uncertain cases, and adds {opt firstrow} and
-{opt nofirstrow} (version 1.2 had neither, for any file type).  See {help convertanything##header:First row}.{p_end}
+o  {ul:Header row.}  The first row is used as variable names by default, a first
+row of numbers only is read as data with a note, and uncertain cases are noted.
+{opt firstrow} and {opt nofirstrow} set the choice.  In 1.2,
+{cmd:import delimited} made it.  See {help convertanything##header:First row}.{p_end}
 
 {phang2}
-o  {ul:Code columns.}  Version 1.2 turned zero-padded codes into numbers
-({cmd:00501} became 501).  Version 1.3 keeps such columns as text, with a note,
-even without {opt destring}.  See {help convertanything##codes:Code columns}.{p_end}
+o  {ul:Code columns.}  Zero-padded codes such as {cmd:00501} stay text, with a
+note, even without {opt destring}.  See {help convertanything##codes:Code columns}.{p_end}
 
 {phang2}
-o  {ul:Quoted line breaks.}  Text files are read with {cmd:bindquote(strict)}, so
-a quoted field may contain line breaks; a file that strict quoting cannot read
-is read again with loose quoting and a note.  Version 1.3.1 adds the
-stray-quote rule and {opt strictquotes} (see {help convertanything##quotes:Stray quotes});
-in 1.3, a stray quote silently merged rows and only a note about line breaks
-was printed.  Version 1.3.2 no longer prints a false note that strict quote parsing
-failed (rc=3200) for a header-only text file (column names and no data rows)
-read with {opt destring}.{p_end}
+o  {ul:Quoted line breaks.}  A quoted field may contain line breaks.  See
+{help convertanything##quotes:Stray quotes}.{p_end}
 
 {pstd}
 {ul:Output names, tags and replace}
 
 {phang2}
-o  Version 1.2 saved every source as {it:name}{cmd:.dta}, so {cmd:survey.csv},
-{cmd:survey.xlsx} and {cmd:survey.dta} overwrote one another, and without
-{opt saving()} a conversion could overwrite your own {cmd:survey.dta}.  Version
-1.3 gives same-named sources a type suffix ({cmd:survey_csv.dta}) and makes
-every name unique within a run.{p_end}
+o  Sources with the same name get a type suffix ({cmd:survey_csv.dta}), and every
+name is unique within a run.{p_end}
 
 {phang2}
-o  Every output now has the tag {cmd:_dta[convertanything]}.  In the source
-folder, only a tagged output from the same source is overwritten.  So a rerun
-in place over version 1.2 outputs writes {it:name}{cmd:_}{it:ext}{cmd:.dta}
-beside them, with a note; see
+o  Every output has the tag {cmd:_dta[convertanything]}.  In the source folder,
+only a tagged output from the same source is overwritten, so a rerun in place
+over version 1.2 outputs writes {it:name}{cmd:_}{it:ext}{cmd:.dta} beside them,
+with a note; see
 {help convertanything##names:Rerunning over version 1.2 outputs} for how to go
 back to the plain names.{p_end}
 
 {phang2}
-o  Without {opt replace}, an existing output is skipped and the run goes on.
-Version 1.2 stopped the whole batch with r(602) at the first existing
-output.{p_end}
+o  Without {opt replace}, an existing output is skipped and the run goes on; in
+1.2 the run ended there with r(602).{p_end}
 
 {phang2}
 o  With {opt allsheets}, worksheet names that map to the same name under
-{help strtoname()} get {cmd:_2}, {cmd:_3}, ...; version 1.2 wrote them to one
-file.  Sheet names with quotes are read correctly.{p_end}
+{help strtoname()} get {cmd:_2}, {cmd:_3}, ..., and sheet names may contain
+quotes.{p_end}
 
 {phang2}
-o  {opt saving()} folders are created with any missing parent folders; version
-1.2 created only the last level.{p_end}
+o  {opt saving()} folders are created with any missing parent folders.{p_end}
 
 {pstd}
 {ul:Which files are read}
 
 {phang2}
-o  Folders are detected with Mata {cmd:direxists()}, so folder and recursive
-mode work on Windows; backslashes in paths become forward slashes; a leading
-{cmd:~} is expanded.{p_end}
+o  Folder and recursive mode work on Windows, macOS, and Linux; backslashes in
+paths become forward slashes; a leading {cmd:~} is expanded.{p_end}
 
 {phang2}
-o  Files are listed once, before anything is written, so outputs are never read
-back as input in the same run.  Version 1.2 could pick up the .dta files it had
-just written.{p_end}
+o  Files are listed once, before anything is written, so an output is never read
+back as input in the same run.{p_end}
 
 {phang2}
-o  Extensions match without regard to case; version 1.2 could miss
-{cmd:FILE.CSV} on a case-sensitive file system.
-{opt extension()} accepts a leading dot and quotes, and rejects unsupported
-types with r(198).{p_end}
+o  Extensions match without regard to case.  {opt extension()} accepts a leading
+dot and quotes, and rejects unsupported types with r(198).{p_end}
 
 {phang2}
 o  AppleDouble files ({cmd:._*}) and Excel lock files ({cmd:~$*.xls},
@@ -713,27 +708,22 @@ and quoted names with spaces.{p_end}
 
 {phang2}
 o  .raw files without a dictionary are read free-format when they are
-rectangular, and fail with a reason otherwise; version 1.2 failed on them
-silently.{p_end}
+rectangular; other .raw files are reported as failed, with a reason.{p_end}
 
 {pstd}
 {ul:Reporting and errors}
 
 {phang2}
 o  Every file is reported as saved, skipped or failed with a reason; a summary
-line always prints; counts and lists are stored in {cmd:r()}.  Version 1.2
-printed failures only with {opt verbose}, without a reason, and stored
-nothing.{p_end}
+line always prints; counts and lists are stored in {cmd:r()}.{p_end}
 
 {phang2}
 o  Without {opt clear}, changed data in memory stop the command with r(4) before
-anything is written.  Version 1.2 then converted only the first file, or none,
-without a message.{p_end}
+anything is written.{p_end}
 
 {phang2}
 o  A single file that is not converted is an error (r(198), r(602), r(610), ...);
-a folder run returns 0 when it finishes.  Version 1.2 returned 0 in both
-cases.{p_end}
+a folder run returns 0 when it finishes.{p_end}
 
 {pstd}
 {ul:Cleaning}
@@ -741,20 +731,11 @@ cases.{p_end}
 {phang2}
 o  {opt destring} keeps ID-like text (leading zero, more than 15 digits), odd
 commas and partial percent signs as text, and reports what it converted and
-kept.  Version 1.2 ran {cmd:destring _all} with {cmd:ignore("$,%") percent},
-which turned {cmd:00123} into 123 and {cmd:1,5} into 15.{p_end}
+kept.{p_end}
 
 {phang2}
 o  {opt cleannames} makes colliding names unique with a suffix and a note, and
-uses {help ustrtoname()} so non-ASCII names are handled.  Version 1.2 left a
-variable whose clean name was taken under its old name, without a message.{p_end}
-
-{pstd}
-{ul:Internals}
-
-{phang2}
-o  The internal programs {cmd:ProcessFile} and {cmd:PostProcess} of version 1.1
-are gone; they were never callable from outside the ado-file.{p_end}
+uses {help ustrtoname()} so non-ASCII names are handled.{p_end}
 
 
 {title:Companion book}

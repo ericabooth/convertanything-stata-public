@@ -2,48 +2,19 @@
 *! convertanything: convert a file, or a folder tree of csv/txt/tab/xls/xlsx/dta/raw
 *! files, to Stata .dta datasets
 *! Author: Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
-*!
-*! v1.3.2 changes vs v1.3.1:
-*!   - A header-only text file (column names, no data rows) read with every
-*!     column as text (destring, or the leading-zero check) no longer prints
-*!     a false note that strict quote parsing failed (rc=3200); the
-*!     stray-quote scan now skips a file with no rows.
-*!
-*! v1.3.1 changes vs v1.3:
-*!   - Text files follow a stray-quote rule (shared with combineall and
-*!     cxchangelog).  Read with bindquote(strict); when a cell has a line
-*!     break and a later line of that cell looks like a data row (at least
-*!     k-1 delimiters for k columns; for k <= 2 also an id-like leading
-*!     token), an unmatched quote such as an inch mark joined rows, so a
-*!     WARNING note names the cell and the file is read with loose binding.
-*!     Otherwise strict is kept silently (the v1.3 line-break note is gone).
-*!     New option strictquotes keeps strict binding with no fallback.
-*!
-*! v1.3 changes vs v1.2:
-*!   - Folders are detected with Mata direxists(), so folder and recursive mode
-*!     work on Windows.  On Windows, backslashes in using and saving() become "/".
-*!     A leading ~ is expanded from HOME (USERPROFILE on Windows).
-*!   - Files are listed once per folder before anything is written; extensions
-*!     match without regard to case; ._* (AppleDouble) files and Excel lock
-*!     files (~$*.xls, ~$*.xlsx, ~$*.xlsm) are ignored; recursion never enters
-*!     the saving() folder.
-*!   - Every file gets a status (saved, skipped, failed) and a reason.  A summary
-*!     always prints and is returned in r().  A batch never stops part way: a file
-*!     whose output exists without replace is skipped, not an error.
-*!   - Output names are unique within a run (survey.csv + survey.xlsx give
-*!     survey_csv.dta + survey_xlsx.dta), and a .dta in the source folder that
-*!     convertanything did not write from the same source (such as a v1.2
-*!     output) is never overwritten; a note explains the new name.
-*!   - Text files: UTF-8 by default (encoding()); a file that is not valid
-*!     UTF-8 is read as latin1 or windows-1252 with a note, or warned about;
-*!     the first row is checked: all numbers -> no header (firstrow forces
-*!     one, nofirstrow forces none); columns of zero-padded codes (01, 00123)
-*!     stay text; quoted line breaks kept (bindquote(strict), loose retry).
-*!   - destring skips ID-like text and reports what it converted.
-*!   - New options: encoding(), nofirstrow, firstrow; skip("") turns off the
-*!     default list.
-*!   - The v1.1 internal names ProcessFile and PostProcess are gone; they were
-*!     never callable from outside this file.
+*
+* Versions
+* 1.3.2  11dec2026  header-only text files are read once
+* 1.3.1  09nov2026  stray-quote rule for text files (shared with combineall and
+*                   cxchangelog; see the help file); strictquotes option
+* 1.3    09nov2026  folders detected with Mata direxists() on every system; files
+*                   listed once before anything is written; a status and a reason
+*                   for every file, with counts in r(); unique, tagged outputs
+*                   (survey.csv and survey.xlsx give survey_csv.dta and
+*                   survey_xlsx.dta); UTF-8 by default, with a check for latin1
+*                   and windows-1252; first-row check; zero-padded codes stay
+*                   text; destring skips ID-like text; encoding(), firstrow,
+*                   nofirstrow, and skip("")
 
 program define convertanything, rclass
     version 16
