@@ -73,10 +73,11 @@ convertanything using "Downloads/Raw_Data", recursive ///
     saving("Downloads/Stata_Data") verbose replace clear compress destring
 ```
 
-**Rerun after new files arrive** (outputs that exist are skipped, so only new files are converted):
+**Rerun after new files arrive** (outputs that exist are skipped, so only new files are converted; keep the options of the first run and leave out `replace`):
 
 ```stata
-convertanything using "raw", recursive saving("converted") clear
+convertanything using "raw", recursive saving("converted") ///
+    allsheets cleannames destring compress clear
 display r(N_converted) " converted, " r(N_skipped) " skipped, " r(N_failed) " failed"
 ```
 

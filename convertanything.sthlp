@@ -561,8 +561,10 @@ memory and {opt clear} was not given.
 {pstd}Only the CSV files of one folder, flat output{p_end}
 {phang2}{cmd:. convertanything using "downloads", extension(csv) saving("stata_data") replace clear}{p_end}
 
-{pstd}Rerun after new files arrive: existing outputs are skipped{p_end}
-{phang2}{cmd:. convertanything using "raw", recursive saving("converted") clear}{p_end}
+{pstd}Rerun after new files arrive: existing outputs are skipped. Keep the options
+of the first run and leave out {cmd:replace}{p_end}
+{phang2}{cmd:. convertanything using "raw", recursive saving("converted") ///}{p_end}
+{phang2}{cmd:      allsheets cleannames destring compress clear}{p_end}
 {phang2}{cmd:. display r(N_converted) " new, " r(N_skipped) " already converted"}{p_end}
 
 {pstd}A Windows-encoded CSV without a header row{p_end}
