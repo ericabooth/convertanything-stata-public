@@ -41,7 +41,7 @@ ssc install convertanything
 To install the development version from this repository instead:
 
 ```stata
-net install convertanything, from("https://raw.githubusercontent.com/ericabooth/convertanything-stata-public/main/") replace force
+net install convertanything, from("https://raw.githubusercontent.com/ericabooth/convertanything-stata-public/main/") replace
 discard
 which convertanything
 help convertanything
