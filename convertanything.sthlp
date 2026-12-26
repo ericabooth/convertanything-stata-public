@@ -61,7 +61,7 @@ current folder ({cmd:.}).
 {synopt:{opt comp:ress}}compress every dataset before saving{p_end}
 
 {syntab:Control}
-{synopt:{opt replace}}overwrite outputs that already exist (never a .dta that {cmd:convertanything} did not write; see {help convertanything##names:Output names}){p_end}
+{synopt:{opt replace}}overwrite outputs that already exist (in the source folder, never a .dta that {cmd:convertanything} did not write; see {help convertanything##names:Output names}){p_end}
 {synopt:{opt clear}}allow the command to replace changed data in memory{p_end}
 {synopt:{opt ver:bose}}one line per file and per saved dataset{p_end}
 {synoptline}
