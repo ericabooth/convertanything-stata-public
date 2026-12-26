@@ -767,7 +767,8 @@ string scalar _ca_canondir(string scalar d)
 {
     string scalar here, r
     here = pwd()
-    if (_chdir(d)) return("")
+    // the last / matters: without it, _chdir() leaves out a .. at the end
+    if (_chdir((d == "" ? "." : d) + "/")) return("")
     r = pwd()
     (void) _chdir(here)
     if (c("os") == "Windows") r = subinstr(r, char(92), "/")
