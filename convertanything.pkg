@@ -2,11 +2,11 @@ v 3
 d convertanything: convert a folder of mixed file formats to Stata datasets
 d
 d convertanything converts a file, or every file in a folder and its
-d subfolders, to .dta. It reads delimited text, Excel, and the other
-d formats that Stata can import, and it keeps the folder structure of the
-d source. Options import every worksheet of a workbook, clean variable
-d names, and compress the results. Whole numbers too long for a double are
-d kept as text, with a note.
+d subfolders, to .dta. It reads delimited text (.csv, .txt, .tab), Excel
+d (.xls, .xlsx), .raw, and .dta files, and it can keep the folder
+d structure of the source. Options import every worksheet of a workbook,
+d clean variable names, and compress the results. Whole numbers too long
+d for a double are kept as text, with a note.
 d
 d Requires: Stata 16+.
 d
