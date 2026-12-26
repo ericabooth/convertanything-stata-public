@@ -2,7 +2,7 @@
 
 **Turns a folder of mixed-format files into `.dta` datasets.**
 
-Version 1.3.3 (27 December 2026).
+Version 1.3.4 (27 December 2026).
 
 `convertanything` picks the right importer for each file (`import delimited`, `import excel`, `use`, `infile`) and saves the result as a `.dta`. Point it at a single file, a folder, or a whole nested tree.
 
@@ -17,7 +17,7 @@ That line walks `raw/`, mirrors its folder tree into `converted/`, saves every E
 
 ## What it does
 
-- **Reads seven types.** `.csv`, `.txt`, `.tab`, `.xls`, `.xlsx`, `.dta`, and `.raw` (a Stata dictionary file, or a rectangle of blank-separated values like `outfile` writes).
+- **File types.** `.csv`, `.txt`, `.tab`, `.xls`, `.xlsx`, `.dta`, and `.raw` (a Stata dictionary file, or a rectangle of blank-separated values like `outfile` writes).
 - **Mirrors the tree.** With `recursive` and `saving()`, `raw/2019/file.xls` becomes `converted/2019/file.dta`. The `saving()` folder is never walked into, even when it is inside the source tree.
 - **Reports every file.** Each file ends as saved, skipped or failed. Skips and failures always print with a reason, a summary line always prints, and the counts and file lists are returned in `r()`. One bad file never stops a folder run.
 - **Keeps outputs distinct.** `survey.csv` and `survey.xlsx` in one folder become `survey_csv.dta` and `survey_xlsx.dta`. Worksheet names that clean to the same name get `_2`, `_3`. A `.dta` in the source folder that `convertanything` did not write is never overwritten, even with `replace`.
@@ -140,7 +140,7 @@ See `help convertanything` for the full reference, including the naming rules, t
 - **A `.dta` source without `saving()`** is left as is.
 - **Tags and reruns over version 1.2 outputs.** Every output records its source in the characteristic `_dta[convertanything]` (for example `survey.csv`, or `book.xlsx|Sheet 1` with `allsheets`). In the source folder, an existing `.dta` is replaced only if its tag shows it was written from the same source. Outputs written by version 1.2 have no tag and cannot be told apart from your own datasets, so a rerun in place keeps them and saves the new output as `name_ext.dta` beside them, with a note that says why. Later reruns update `name_ext.dta`. To go back to plain names, move or delete the old `name.dta` files and rerun with `replace`, or write to a separate folder with `saving()`, where `replace` overwrites whatever is there. There is no option to overwrite untagged files in the source folder.
 - **Folder mode returns 0** when it has finished, even if some files failed; check `r(N_failed)`. For a single file, a file that is not converted is an error.
-- **Memory:** when the command ends, the last dataset read is in memory.
+- **Memory:** when the command ends, the last dataset read is in memory. When every file is skipped because its output exists, the data in memory stay.
 - **`.raw` files** must start with a Stata dictionary (read with `infile using`) or be a rectangle of values separated by blanks, tabs or commas (read free-format as `v1`, `v2`, ..., numeric where every value is a number). Fixed-column data without a dictionary, ragged rows and empty files are reported as failed (r(610)) with a reason.
 - **Stray quotes.** Text files are read with `bindquote(strict)`, so a quoted field may contain the delimiter or a line break. Strict binding also treats one stray unmatched double quote (an inch mark, as in `1,5" screen,10`) as the start of a quoted field, so later rows can fold into one cell with no error. Unless `strictquotes` is given, `convertanything` applies one rule, shared with `combineall` and `cxchangelog`:
   - If no string cell contains a line break, the strict result is kept (one read of the file, nothing printed).
@@ -155,6 +155,7 @@ See `help convertanything` for the full reference, including the naming rules, t
 
 ## Changelog
 
+- **1.3.4** (2026-12-27): the data in memory stay when no source file is read, and `.raw` files with one column are read.
 - **1.3.3** (2026-12-27): decimals in text files are stored in double precision, and columns of whole numbers too long for a double stay text, with a note.
 - **1.3.2** (2026-12-11): text files that have a header row and no data rows are read once, with or without `destring`.
 - **1.3.1** (2026-11-09): text files follow the stray-quote rule above. New option `strictquotes` keeps strict binding with no fallback.
@@ -177,7 +178,7 @@ Calls written for 1.2 run unchanged, and results can differ. The help file lists
 
 ## Testing
 
-`test_convertanything.do` builds its fixtures in a scratch folder, runs 30 tests, and removes the folder again, using only Stata and Mata (no shell commands). Tests 22 to 30 cover the header check, encoding detection, reruns over 1.2 outputs, code columns, lock files, `cleannames` order, the stray-quote rule (multi-line answer, stray inch mark, both in one file, clean file, tab-delimited files), a header-only file, and exact numbers. It passes on StataNow 19.5:
+`test_convertanything.do` builds its fixtures in a scratch folder, runs its tests, and removes the folder again, using only Stata and Mata (no shell commands). Tests 22 to 30 cover the header check, encoding detection, reruns over 1.2 outputs, code columns, lock files, `cleannames` order, the stray-quote rule (multi-line answer, stray inch mark, both in one file, clean file, tab-delimited files), a header-only file, and exact numbers. It passes on StataNow 19.5:
 
 ```stata
 do test_convertanything.do "/path/to/package" "/path/to/scratch"

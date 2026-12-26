@@ -1,5 +1,5 @@
 *==============================================================================*
-* test_convertanything.do -- test battery for convertanything 1.3.3
+* test_convertanything.do -- test battery for convertanything 1.3.4
 *
 * Run:  stata-mp -b do test_convertanything.do ["/path/to/pkg" ["/work/dir"]]
 *   arg 1: folder holding convertanything.ado (default: found on the adopath)

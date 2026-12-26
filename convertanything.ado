@@ -1,9 +1,11 @@
-*! version 1.3.3  27dec2026
+*! version 1.3.4  27dec2026
 *! convertanything: convert a file, or a folder tree of csv/txt/tab/xls/xlsx/dta/raw
 *! files, to Stata .dta datasets
 *! Author: Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
 *
 * Versions
+* 1.3.4  27dec2026  the data in memory stay when no source file is read; .raw
+*                   files with one column are read
 * 1.3.3  27dec2026  decimal numbers in text files are stored as double; whole
 *                   numbers with more digits than a double can store stay text
 * 1.3.2  11dec2026  header-only text files are read once
@@ -489,17 +491,26 @@ program define _ca_target
             exit
         }
         if `region' {
-            capture use in 1 using `"`macval(tgt)'"', clear
-            if _rc {
-                capture use `"`macval(tgt)'"', clear
-            }
+            * read the tag in a frame of its own, so that the data in memory
+            * stay as they are when the file is then skipped
+            tempname fr
+            frame create `fr'
             local own 0
-            local readok = !_rc
-            if `readok' {
-                mata: st_local("own", strofreal(_ca_isown(`i')))
+            frame `fr' {
+                capture use in 1 using `"`macval(tgt)'"', clear
+                if _rc {
+                    capture use `"`macval(tgt)'"', clear
+                }
+                local readok = !_rc
+                if `readok' {
+                    mata: st_local("own", strofreal(_ca_isown(`i')))
+                }
+                if !`own' {
+                    mata: _ca_block(`i', `readok')
+                }
             }
+            frame drop `fr'
             if !`own' {
-                mata: _ca_block(`i', `readok')
                 local ++k
                 continue
             }
@@ -1477,7 +1488,7 @@ void _ca_rawsniff(real scalar i)
         t = tokens(subinstr(line, ",", " "))
         if (cols(t) == 0) continue
         if (first) {
-            if (t[1] == "dictionary" | (t[1] == "infile" & cols(t) > 1 & t[2] == "dictionary")) {
+            if (t[1] == "dictionary" | (t[1] == "infile" & t[min((2, cols(t)))] == "dictionary")) {
                 mode = "dict"
                 break
             }

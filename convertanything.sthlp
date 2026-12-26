@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.3.3  27dec2026  Author: Eric A. Booth}{...}
+{* *! version 1.3.4  27dec2026  Author: Eric A. Booth}{...}
 {vieweralsosee "[D] import delimited" "help import delimited"}{...}
 {vieweralsosee "[D] import excel" "help import excel"}{...}
 {vieweralsosee "[D] infile (free format)" "help infile1"}{...}
@@ -103,7 +103,8 @@ replaced by the HOME folder (USERPROFILE on Windows when HOME is not set).
 
 {pstd}
 The data in memory are replaced: after the run, the last dataset read is in
-memory.  Like {cmd:use}, the command stops with r(4) when the data in memory
+memory.  When every file is skipped because its output exists, the data in memory
+stay.  Like {cmd:use}, the command stops with r(4) when the data in memory
 have changed since they were last saved, unless you specify {opt clear}.
 
 
@@ -617,6 +618,9 @@ saved.
 
 {marker changes}{...}
 {title:Changes}
+
+{phang}1.3.4 (27dec2026): the data in memory stay when no source file is read, and
+{cmd:.raw} files with one column are read.{p_end}
 
 {phang}1.3.3 (27dec2026): decimals in text files are stored in double precision,
 and columns of whole numbers too long for a double stay text, with a note.{p_end}
