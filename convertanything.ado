@@ -90,6 +90,7 @@ program define convertanything, rclass
         mata: _ca_addskip("_converted"); _ca_addskip("_archive")
     }
 
+    preserve                   // an import that fails can empty the memory
     capture noisily _ca_run
     local rc = _rc
 
@@ -98,6 +99,9 @@ program define convertanything, rclass
     }
     mata: _ca_results()
     mata: _ca_cleanup()
+    * no file was read: the data in memory stay
+    if `N_conv' == 0 & (c(k) == 0 | `rc' == 1 | "`filerc'" == "1") restore
+    else restore, not
 
     return scalar N_files     = `N_files'
     return scalar N_converted = `N_conv'
