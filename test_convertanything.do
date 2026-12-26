@@ -1,5 +1,5 @@
 *==============================================================================*
-* test_convertanything.do -- test battery for convertanything 1.3.2
+* test_convertanything.do -- test battery for convertanything 1.3.3
 *
 * Run:  stata-mp -b do test_convertanything.do ["/path/to/pkg" ["/work/dir"]]
 *   arg 1: folder holding convertanything.ado (default: found on the adopath)
@@ -862,10 +862,7 @@ convertanything using "`s29'/hdr.csv", replace clear
 confirm file "`s29'/hdr.dta"
 use "`s29'/hdr.dta", clear
 assert _N == 0
-* with destring every column is first read as text; in 1.3.1 the
-* stray-quote scan hit a Mata conformability error (r(3200)) on the empty
-* columns, and the command printed a false note that strict quote parsing
-* had failed before reading the file again with loose quoting
+* with destring every column is first read as text; no quote note is expected
 local lg "`root'/l29.log"
 log using "`lg'", text replace name(t29)
 convertanything using "`s29'/hdr.csv", replace clear destring
@@ -875,6 +872,18 @@ mata: assert(!cat_inlog("lg", "t"))
 use "`s29'/hdr.dta", clear
 assert _N == 0 & c(k) == 3
 di as res "TEST 29 OK: header-only csv converts to an empty dataset, with and without destring"
+
+*--- (30) decimals in double precision, long whole numbers as text (1.3.3) ---*
+local s30 "`root'/exact"
+mkdir "`s30'"
+file open h using "`s30'/n.csv", write replace
+file write h "id,amt,big" _n "1,1234567.89,12345678901234567" _n "2,0.1,2" _n
+file close h
+convertanything using "`s30'/n.csv", replace clear
+use "`s30'/n.dta", clear
+assert amt[1] == 1234567.89 & amt[2] == 0.1
+assert big[1] == "12345678901234567"
+di as res "TEST 30 OK: decimals in double precision, long whole numbers kept as text"
 
 * ----- cleanup (Stata/Mata only) ----------------------------------------------
 clear

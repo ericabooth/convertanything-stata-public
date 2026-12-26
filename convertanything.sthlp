@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.3.2  11dec2026  Author: Eric A. Booth}{...}
+{* *! version 1.3.3  27dec2026  Author: Eric A. Booth}{...}
 {vieweralsosee "[D] import delimited" "help import delimited"}{...}
 {vieweralsosee "[D] import excel" "help import excel"}{...}
 {vieweralsosee "[D] infile (free format)" "help infile1"}{...}
@@ -81,15 +81,17 @@ extensions are .csv, .txt, .tab, .xls, .xlsx, .dta and .raw.
 The command lists all the files first and then converts them, so the .dta files
 it writes are never read back as input in the same run.  Every file ends as
 {it:saved}, {it:skipped} or {it:failed}.  Failures and skips are always printed
-with a reason, a one-line summary always prints, and the counts and file lists
+with a reason, a summary line always prints, and the counts and file lists
 are stored in {cmd:r()}.  A folder run never stops part way because one file has
 a problem.
 
 {pstd}
-Before a text file (.csv, .txt, .tab) is imported, the command scans it for three
+Before a text file (.csv, .txt, .tab) is imported, the command scans it for
 problems that {cmd:import delimited} would otherwise cause silently: text
-that is not UTF-8, a first row that is data rather than variable names, and
-columns of zero-padded codes such as {cmd:01} or {cmd:00123}.  Each finding is
+that is not UTF-8, a first row that is data rather than variable names, columns
+of zero-padded codes such as {cmd:01} or {cmd:00123}, and columns of whole
+numbers with more digits than Stata can store as a number.  Decimals are stored
+in double precision.  Each finding is
 handled as described in {help convertanything##text:Remarks: text files} and is
 reported with a note that names the file and says how to override it.
 
@@ -248,8 +250,8 @@ delimiter is detected by {cmd:import delimited} as usual (comma or tab).
 {pstd}
 Before the import, the file is scanned in Mata, without changing it.  The scan
 reads the whole file, or its first 64 MB when it is larger, and looks for the
-three problems below.  In a larger file, invalid UTF-8 bytes or zero-padded
-codes that first occur after 64 MB are not seen; the encoding note then says
+problems below.  In a larger file, invalid UTF-8 bytes, zero-padded
+codes, or long numbers that first occur after 64 MB are not seen; the encoding note then says
 "in the first 64 MB", and you can give {opt encoding()} or {opt destring} to be
 safe.
 
@@ -335,7 +337,9 @@ as text ({cmd:stringcols()}), so all other columns get their usual numeric
 types, and a note lists the code columns.  Values such as {cmd:0.5} do not count
 as zero-padded.  A column that also contains text ({cmd:NA}, {cmd:x}) is read as
 text by {cmd:import delimited} anyway, so its zeros are kept without being
-listed.  Files with no zero-padded field are read once, as before.  With
+listed.  A column of whole numbers also stays text, with a note, when a double
+would round one of its values, as with the 17-digit ID {cmd:12345678901234567}.
+Files with neither kind of field are read once.  With
 {opt destring}, every column is read as text and the ID rules of {opt destring}
 apply instead.
 
@@ -407,7 +411,7 @@ counted in {cmd:r(N_inplace)}, not in {cmd:r(N_files)}.{p_end}
 {p2line}
 
 {pstd}
-{ul:.raw files.}  A .raw file is read in one of two ways, chosen from its
+{ul:.raw files.}  How a .raw file is read depends on its
 content:
 
 {phang2}
@@ -505,7 +509,7 @@ too deep, are reported; the others are reported with {opt verbose}.
 {pstd}
 {ul:Files.}  In folder mode, extensions match without regard to case
 ({cmd:FILE.CSV}, {cmd:Data.Xlsx}), and only the supported extensions (or those
-in {opt extension()}) are read.  Two kinds of system files are ignored, and
+in {opt extension()}) are read.  These system files are ignored, and
 counted with {opt verbose}:
 
 {phang2}
@@ -613,6 +617,9 @@ saved.
 
 {marker changes}{...}
 {title:Changes}
+
+{phang}1.3.3 (27dec2026): decimals in text files are stored in double precision,
+and columns of whole numbers too long for a double stay text, with a note.{p_end}
 
 {phang}1.3.2 (11dec2026): text files that have a header row and no data rows are
 read once, with or without {opt destring}.{p_end}

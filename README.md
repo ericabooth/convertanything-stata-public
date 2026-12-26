@@ -1,8 +1,8 @@
 # convertanything
 
-**One Stata command to turn a folder of mixed-format files into `.dta` datasets.**
+**Turns a folder of mixed-format files into `.dta` datasets.**
 
-Version 1.3.2 (11 December 2026).
+Version 1.3.3 (27 December 2026).
 
 `convertanything` picks the right importer for each file (`import delimited`, `import excel`, `use`, `infile`) and saves the result as a `.dta`. Point it at a single file, a folder, or a whole nested tree.
 
@@ -25,6 +25,7 @@ That line walks `raw/`, mirrors its folder tree into `converted/`, saves every E
   - **Encoding.** Text is read as UTF-8 by default. A file that is not valid UTF-8 (latin1 or Windows text, where `Peñitas` would become `Peitas`) is read as `latin1` or `windows-1252` instead. A file that mixes encodings, or is read with `encoding(utf-8)` despite invalid bytes, gets a warning that those bytes are dropped. Any `encoding()` you give is used as given.
   - **Header row.** The first row is the header, even when every column is text. If every field of the first row is a number, the file is read as having no header (`v1`, `v2`, ...). Uncertain cases (some numbers and some text, empty or quoted fields, uneven rows) keep the first row as names, with a note. `firstrow` forces a header (years as column names); `nofirstrow` forces none.
   - **Code columns.** Columns of zero-padded codes (`00501`, `001`, `01`) stay text instead of becoming 501, 1, 1, even without `destring`.
+  - **Numbers.** Decimals are stored in double precision. A column of whole numbers stays text when a double would round one of its values, such as the 17-digit ID `12345678901234567`.
 
   Quoted fields may contain line breaks. A stray unmatched quote (an inch mark, as in `1,5" screen,10`) is caught by the stray-quote rule below.
 - **Handles awkward paths.** Spaces, `$`, and backquotes in file, folder, and sheet names are fine. On Windows, backslash paths work and `saving("C:\out\")` is safe. A leading `~` is expanded from your home folder.
@@ -154,6 +155,7 @@ See `help convertanything` for the full reference, including the naming rules, t
 
 ## Changelog
 
+- **1.3.3** (2026-12-27): decimals in text files are stored in double precision, and columns of whole numbers too long for a double stay text, with a note.
 - **1.3.2** (2026-12-11): text files that have a header row and no data rows are read once, with or without `destring`.
 - **1.3.1** (2026-11-09): text files follow the stray-quote rule above. New option `strictquotes` keeps strict binding with no fallback.
 - **1.3** (2026-11-09): files are listed before anything is written, every file gets a status and a reason, and counts go to `r()`. New options `encoding()`, `firstrow`, and `nofirstrow`.
@@ -175,7 +177,7 @@ Calls written for 1.2 run unchanged, and results can differ. The help file lists
 
 ## Testing
 
-`test_convertanything.do` builds its fixtures in a scratch folder, runs 29 tests, and removes the folder again, using only Stata and Mata (no shell commands). Tests 22 to 29 cover the header check, encoding detection, reruns over 1.2 outputs, code columns, lock files, `cleannames` order, the stray-quote rule (multi-line answer, stray inch mark, both in one file, clean file, tab-delimited files), and a header-only file. It passes on Stata 16.1 and StataNow 19.5:
+`test_convertanything.do` builds its fixtures in a scratch folder, runs 30 tests, and removes the folder again, using only Stata and Mata (no shell commands). Tests 22 to 30 cover the header check, encoding detection, reruns over 1.2 outputs, code columns, lock files, `cleannames` order, the stray-quote rule (multi-line answer, stray inch mark, both in one file, clean file, tab-delimited files), a header-only file, and exact numbers. It passes on StataNow 19.5:
 
 ```stata
 do test_convertanything.do "/path/to/package" "/path/to/scratch"

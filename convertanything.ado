@@ -1,9 +1,11 @@
-*! version 1.3.2  11dec2026
+*! version 1.3.3  27dec2026
 *! convertanything: convert a file, or a folder tree of csv/txt/tab/xls/xlsx/dta/raw
 *! files, to Stata .dta datasets
 *! Author: Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
 *
 * Versions
+* 1.3.3  27dec2026  decimal numbers in text files are stored as double; whole
+*                   numbers with more digits than a double can store stay text
 * 1.3.2  11dec2026  header-only text files are read once
 * 1.3.1  09nov2026  stray-quote rule for text files (shared with combineall and
 *                   cxchangelog; see the help file); strictquotes option
@@ -236,7 +238,8 @@ end
 * (Mata, _ca_textsniff) for three things:
 *   - bytes that are not valid UTF-8 (encoding),
 *   - whether the first row looks like data rather than variable names,
-*   - fields that start with a zero followed by a digit (codes such as 01, 00123).
+*   - fields that start with a zero followed by a digit (codes such as 01, 00123)
+*     or have 16 or more digits in a row (long ID numbers).
 * Sets rc in the caller (_ca_file).
 * ---------------------------------------------------------------------------
 program define _ca_text
@@ -289,22 +292,37 @@ program define _ca_text
         }
         local idx
         local codes
+        local longs
         local k 0
         foreach v of varlist _all {
             local ++k
             capture confirm string variable `v'
             if _rc continue
             quietly count if ustrregexm(ustrtrim(`v'), "^0[0-9]")
-            if !r(N) continue
+            local iscode = r(N) > 0
+            * whole numbers that a double would round (ID numbers)
+            quietly count if ustrregexm(ustrtrim(`v'), "^[-+]?[0-9]{16,}$") & ///
+                string(real(ustrtrim(`v')), "%200.0f") != ustrregexra(ustrtrim(`v'), "^[+]", "")
+            local islong = r(N) > 0
+            if `islong' {
+                * a measure with decimals or exponents is not an ID number
+                quietly count if !inlist(ustrtrim(`v'), "", ".") & !ustrregexm(ustrtrim(`v'), "^[-+]?[0-9]+$")
+                local islong = r(N) == 0
+            }
+            if !`iscode' & !`islong' continue
             quietly count if !inlist(ustrtrim(`v'), "", ".") & missing(real(ustrtrim(`v')))
             if r(N) continue
             local idx `idx' `k'
-            local codes `codes' `v'
+            if `iscode' local codes `codes' `v'
+            else local longs `longs' `v'
         }
         if "`idx'" != "" {
             _ca_delim `i' "`vn'" "stringcols(`idx')"
-            if !`rc' {
+            if !`rc' & "`codes'" != "" {
                 mata: _ca_say_note(`i', "kept as text because values have leading zeros (codes such as 01 or 00123): `codes'")
+            }
+            if !`rc' & "`longs'" != "" {
+                mata: _ca_say_note(`i', "kept as text because values are whole numbers with more digits than Stata can store as a number: `longs'")
             }
         }
         else {
@@ -333,12 +351,12 @@ program define _ca_delim
     mata: st_local("isrc", _ca_get("isrc")); st_local("enc", _ca_get("isenc"))
     mata: st_local("strictquotes", _ca_get("strictquotes"))
     local qg_status
-    capture _cva_qguard `"`macval(isrc)'"', `vn' `sc' ///
+    capture _cva_qguard `"`macval(isrc)'"', `vn' `sc' asdouble ///
         encoding(`"`macval(enc)'"') nowarn `strictquotes'
     local rc = _rc
     if `rc' & "`strictquotes'" == "" {
         local rc1 = `rc'
-        capture import delimited using `"`macval(isrc)'"', clear `vn' `sc' ///
+        capture import delimited using `"`macval(isrc)'"', clear `vn' `sc' asdouble ///
             encoding(`"`macval(enc)'"')
         local rc = _rc
         if !`rc' & "`quiet'" == "" {
@@ -1233,7 +1251,8 @@ void _ca_results()
 //   hasc1     1 if bytes 0x80-0x9F occur where the text is not UTF-8
 //             (printable in windows-1252, control codes in latin1)
 //   scanpart  "" or " in the first 64 MB" when the file is larger
-//   codecand  1 if some field starts with a zero followed by a digit
+//   codecand  1 if some field starts with a zero followed by a digit, or has
+//             16 or more digits in a row
 //   hdr       text | data | unsure | mixed | none   (first-row verdict)
 //   hdrshow   the first few fields of the first row
 //   hdrwhy    why the verdict is unsure or mixed
@@ -1258,7 +1277,7 @@ void _ca_textsniff(real scalar i)
 
     q   = char(34)
     tab = char(9)
-    re  = "[," + tab + char(10) + char(13) + ";" + q + "] *0[0-9]"
+    re  = "[," + tab + char(10) + char(13) + ";" + q + "] *0[0-9]|" + 16 * "[0-9]"
     cap = 64 * 1048576
     nread = ninv = hasmb = hasc1 = codec = 0
     carry = first = tail = ""
@@ -1290,7 +1309,7 @@ void _ca_textsniff(real scalar i)
             if (substr(first, 1, 1) == "0" & regexm(substr(first, 1, 2), "^0[0-9]")) codec = 1
         }
         if (!codec) codec = regexm(tail + chunk, re)
-        tail = substr(chunk, -3, 3)
+        tail = substr(chunk, -16, 16)
         j = ustrinvalidcnt(chunk)
         if (j) {
             ninv = ninv + j
