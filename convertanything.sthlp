@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 1.3.4  27dec2026  Author: Eric A. Booth}{...}
+{* *! version 1.3.5  27dec2026  Author: Eric A. Booth}{...}
 {vieweralsosee "[D] import delimited" "help import delimited"}{...}
 {vieweralsosee "[D] import excel" "help import excel"}{...}
 {vieweralsosee "[D] infile (free format)" "help infile1"}{...}
@@ -187,7 +187,8 @@ file is not valid UTF-8, a warning says that the invalid bytes are dropped.  See
 {opt cleannames} lowercases every variable name and makes it a legal Stata name
 with {help ustrtoname()}.  A variable whose name is already lowercase and legal
 keeps it.  When the cleaned name of a variable is already taken, by an earlier or
-a later variable, the variable being renamed gets the next free suffix
+a later variable, or is a Stata reserved word such as {cmd:if} or {cmd:long}, the
+variable being renamed gets the next free suffix
 ({cmd:_2}, {cmd:_3}, ...) and a note is printed.  So with variables {cmd:id} then
 {cmd:ID}, the later one becomes {cmd:id_2}; with {cmd:ID} then {cmd:id}, the
 earlier one becomes {cmd:id_2}, because {cmd:id} already has the clean name and
@@ -201,7 +202,8 @@ sources.
 {cmd:$} signs and thousands commas.  To protect codes and identifiers, a text
 variable is kept as text if any value starts with a zero followed by a digit
 ({cmd:00123}) or has more than 15 digits.  A variable is also kept as text if it
-has commas that are not thousands separators ({cmd:1,5}), or if only some of its
+has commas that are not thousands separators ({cmd:1,5}) or a {cmd:$} between digits
+({cmd:5$3}), or if only some of its
 values end in {cmd:%}.  If every value ends in {cmd:%}, the values are divided by
 100 ({cmd:45%} becomes 0.45).  For each file the command lists the variables it
 converted and the ones it kept as text.  With {opt destring}, csv, txt and tab
@@ -404,10 +406,12 @@ by {cmd:combineall} and {cmd:cxchangelog}.
 {p2col:.csv .txt .tab}{cmd:import delimited}; see {help convertanything##text:Remarks: text files}.{p_end}
 {p2col:.xls .xlsx}{cmd:import excel} with {cmd:firstrow} (without it under
 {opt nofirstrow}); the first worksheet, or each worksheet with
-{opt allsheets}.  A worksheet with no data is skipped.{p_end}
+{opt allsheets}.  With {opt allsheets}, a worksheet with no data is skipped; without
+it, a workbook whose first worksheet has no data fails with r(2000).{p_end}
 {p2col:.dta}{cmd:use}; copied to {opt saving()} with any cleaning options
-applied.  A .dta whose output folder is its own folder is left as is and
-counted in {cmd:r(N_inplace)}, not in {cmd:r(N_files)}.{p_end}
+applied.  A .dta whose output folder is its own folder is left as is.  In folder
+mode it is counted in {cmd:r(N_inplace)}, not in {cmd:r(N_files)}; given as a single
+file, it is reported as skipped and the return code is 0.{p_end}
 {p2col:.raw}See below.{p_end}
 {p2line}
 
@@ -464,7 +468,8 @@ that map to the same name get {cmd:_2}, {cmd:_3}, ...: {cmd:Sheet_1} becomes
 4.  {ul:Tags.}  Every saved dataset records its source in the characteristic
 {cmd:_dta[convertanything]}: the source file name ({cmd:survey.csv}), followed
 by {cmd:|}{it:sheet} for a worksheet saved with {opt allsheets}.  You can see it
-with {cmd:char list _dta[convertanything]}.{p_end}
+with {cmd:char list _dta[convertanything]}.  The tag stays in the dataset when you
+change it, so save your own work under a name that no source file has.{p_end}
 
 {phang2}
 5.  {ul:Protection in the source folder.}  When the output goes into the source
@@ -475,7 +480,8 @@ a .dta written from another source, a file Stata cannot read, or an output of
 version 1.2 or earlier, which had no tag.  The new output is then saved as
 {it:name}{cmd:_}{it:ext}{cmd:.dta} (then {cmd:_2}, {cmd:_3}, ... if that is taken
 too), and a note names the existing file, says why it was not overwritten, and
-names the file written instead.{p_end}
+names the other output file.  If you change a tagged output and save it under
+the same name, a rerun with {opt replace} overwrites your changes.{p_end}
 
 {pstd}
 {ul:Rerunning over version 1.2 outputs.}  Outputs written by version 1.2 have no
@@ -544,7 +550,8 @@ and failed; the same counts are in {cmd:r()}.
 {pstd}
 In folder mode, the command returns 0 when it has finished, even if some files
 failed; check {cmd:r(N_failed)} and {cmd:r(failed)}.  For a single file, a file
-that is not converted is an error: the return code of the failure (r(198) for an
+that is not converted is an error, except a .dta that is already in its output
+folder: the return code of the failure (r(198) for an
 unsupported type, r(610) for an unreadable .raw), or r(602) when the output
 exists and {opt replace} was not given.  Other errors: r(198) when {cmd:using} is
 missing, {opt extension()} names an unsupported type, or {opt firstrow} and
@@ -618,6 +625,10 @@ saved.
 
 {marker changes}{...}
 {title:Changes}
+
+{phang}1.3.5 (27dec2026): {opt cleannames} gives names that become reserved words,
+such as {cmd:IF} and {cmd:LONG}, a suffix, and {opt destring} keeps text that has a
+{cmd:$} between digits.{p_end}
 
 {phang}1.3.4 (27dec2026): the data in memory stay when no source file is read, and
 {cmd:.raw} files with one column are read.{p_end}

@@ -1,9 +1,11 @@
-*! version 1.3.4  27dec2026
+*! version 1.3.5  27dec2026
 *! convertanything: convert a file, or a folder tree of csv/txt/tab/xls/xlsx/dta/raw
 *! files, to Stata .dta datasets
 *! Author: Eric A. Booth, Sr Researcher, Texas 2036 (eric.a.booth@gmail.com)
 *
 * Versions
+* 1.3.5  27dec2026  cleannames gives names such as IF and LONG a suffix; destring
+*                   keeps text that has a $ between digits
 * 1.3.4  27dec2026  the data in memory stay when no source file is read; .raw
 *                   files with one column are read
 * 1.3.3  27dec2026  decimal numbers in text files are stored as double; whole
@@ -562,11 +564,20 @@ program define _ca_post
     if c(k) == 0 exit
 
     if "`cleannames'" != "" {
+        local resv "_all _b byte _coef _cons double float if in int long _n _N _pi _pred _rc _skip using with"
         foreach v of varlist _all {
             local nv = ustrtoname(ustrlower("`v'"))
             if "`nv'" == "`v'" continue
-            capture confirm new variable `nv'
-            if _rc {
+            * -confirm new variable if- reads if as a qualifier, so look the
+            * reserved words up first
+            local isres : list nv in resv
+            if !`isres' local isres = ustrregexm("`nv'", "^str[0-9]+`=char(36)'")
+            local taken = `isres'
+            if !`taken' {
+                capture confirm new variable `nv'
+                local taken = _rc != 0
+            }
+            if `taken' {
                 local base `nv'
                 local k 2
                 while 1 {
@@ -575,7 +586,7 @@ program define _ca_post
                     if !_rc continue, break
                     local ++k
                 }
-                di as text "  note: cleannames: `v' -> `nv' (`base' is already taken)"
+                di as text "  note: cleannames: `v' -> `nv' (`base' is `=cond(`isres', "a reserved word", "already taken")')"
             }
             rename `v' `nv'
         }
@@ -606,6 +617,12 @@ program define _ca_post
                 local mixed `mixed' `v'
                 continue
             }
+            * a $ between digits is not a currency sign
+            quietly count if ustrregexm(`v', "[0-9.,][`d'].*[0-9]")
+            if r(N) {
+                local mixed `mixed' `v'
+                continue
+            }
             local popt
             quietly count if strpos(`v', "%")
             if r(N) {
@@ -627,7 +644,7 @@ program define _ca_post
             di as text "  destring: kept as text (ID-like: leading zero or more than 15 digits): `idlike'"
         }
         if "`mixed'" != "" {
-            di as text "  destring: kept as text (commas that are not thousands separators, or % on only some values): `mixed'"
+            di as text "  destring: kept as text (commas that are not thousands separators, a `d' between digits, or % on only some values): `mixed'"
         }
     }
 
@@ -1148,7 +1165,7 @@ void _ca_redirnote(real scalar i, real scalar willwrite)
     if (b == "") return
     printf("{txt}  note: %s: %s already exists and %s.  convertanything never overwrites such a file in the source folder, even with replace, so the output %s %s instead.  To get the plain name, move or delete %s and rerun with replace, or use saving() to write to another folder.\n",
            _ca_label(i), b, _ca_get("blockwhy"),
-           (willwrite ? "is saved as" : "name is"), __ca_cur[1], b)
+           (willwrite ? "goes to" : "name is"), __ca_cur[1], b)
     _ca_set("blocked", "")
 }
 

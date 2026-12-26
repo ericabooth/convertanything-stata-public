@@ -2,7 +2,7 @@
 
 **Turns a folder of mixed-format files into `.dta` datasets.**
 
-Version 1.3.4 (27 December 2026).
+Version 1.3.5 (27 December 2026).
 
 `convertanything` picks the right importer for each file (`import delimited`, `import excel`, `use`, `infile`) and saves the result as a `.dta`. Point it at a single file, a folder, or a whole nested tree.
 
@@ -109,8 +109,8 @@ convertanything using "by_year.csv", firstrow replace clear
 | `firstrow` | Text files: the first row is variable names even if every field is a number. Turns off the header check. Cannot be combined with `nofirstrow`. |
 | `encoding(name)` | Encoding of csv/txt/tab files. Default `utf-8`; without `encoding()`, a file that is not valid UTF-8 is read as `latin1` or `windows-1252` with a note. A given `encoding()` is always used. |
 | `strictquotes` | Text files: skip the stray-quote rule and keep strict quote binding, with no fallback (a file strict binding cannot read fails). |
-| `cleannames` | Lowercase, Stata-legal, unique variable names. A name that is already clean is kept; the variable that must be renamed gets the suffix. With `id` then `ID`, the later `ID` becomes `id_2`; with `ID` then `id`, the earlier `ID` becomes `id_2`. |
-| `destring` | Convert numeric-looking text to numbers, removing `$` and thousands commas. Text with a leading zero (`00123`) or more than 15 digits is kept as text, and so is text with odd commas (`1,5`) or `%` on only some values. Columns where every value ends in `%` are divided by 100. Prints what it converted and what it kept. (Zero-padded code columns of text files stay text even without `destring`.) |
+| `cleannames` | Lowercase, Stata-legal, unique variable names. A name that is already clean is kept; the variable that must be renamed gets the suffix. With `id` then `ID`, the later `ID` becomes `id_2`; with `ID` then `id`, the earlier `ID` becomes `id_2`. A reserved word such as `if` or `long` also gets a suffix. |
+| `destring` | Convert numeric-looking text to numbers, removing `$` and thousands commas. Text with a leading zero (`00123`) or more than 15 digits is kept as text, and so is text with odd commas (`1,5`), a `$` between digits, or `%` on only some values. Columns where every value ends in `%` are divided by 100. Prints what it converted and what it kept. (Zero-padded code columns of text files stay text even without `destring`.) |
 | `compress` | `compress` before saving. |
 | `replace` | Overwrite existing outputs. Without it, files whose output exists are skipped. In the source folder, only a `.dta` that `convertanything` wrote from the same source is overwritten. |
 | `clear` | Allow replacing changed data in memory (otherwise r(4), as with `use`). |
@@ -138,8 +138,8 @@ See `help convertanything` for the full reference, including the naming rules, t
 
 - **Without `saving()`**, outputs are saved next to their sources. With `recursive` this fills the raw tree with `.dta` files, so use `saving()` for anything serious.
 - **A `.dta` source without `saving()`** is left as is.
-- **Tags and reruns over version 1.2 outputs.** Every output records its source in the characteristic `_dta[convertanything]` (for example `survey.csv`, or `book.xlsx|Sheet 1` with `allsheets`). In the source folder, an existing `.dta` is replaced only if its tag shows it was written from the same source. Outputs written by version 1.2 have no tag and cannot be told apart from your own datasets, so a rerun in place keeps them and saves the new output as `name_ext.dta` beside them, with a note that says why. Later reruns update `name_ext.dta`. To go back to plain names, move or delete the old `name.dta` files and rerun with `replace`, or write to a separate folder with `saving()`, where `replace` overwrites whatever is there. There is no option to overwrite untagged files in the source folder.
-- **Folder mode returns 0** when it has finished, even if some files failed; check `r(N_failed)`. For a single file, a file that is not converted is an error.
+- **Tags and reruns over version 1.2 outputs.** Every output records its source in the characteristic `_dta[convertanything]` (for example `survey.csv`, or `book.xlsx|Sheet 1` with `allsheets`). In the source folder, an existing `.dta` is replaced only if its tag shows it was written from the same source. The tag stays when you change the dataset, so save your own work under a name that no source file has: a rerun with `replace` overwrites a changed output that kept its name. Outputs written by version 1.2 have no tag and cannot be told apart from your own datasets, so a rerun in place keeps them and saves the new output as `name_ext.dta` beside them, with a note that says why. Later reruns update `name_ext.dta`. To go back to plain names, move or delete the old `name.dta` files and rerun with `replace`, or write to a separate folder with `saving()`, where `replace` overwrites whatever is there. There is no option to overwrite untagged files in the source folder.
+- **Folder mode returns 0** when it has finished, even if some files failed; check `r(N_failed)`. For a single file, a file that is not converted is an error, except a `.dta` that is already in its output folder.
 - **Memory:** when the command ends, the last dataset read is in memory. When every file is skipped because its output exists, the data in memory stay.
 - **`.raw` files** must start with a Stata dictionary (read with `infile using`) or be a rectangle of values separated by blanks, tabs or commas (read free-format as `v1`, `v2`, ..., numeric where every value is a number). Fixed-column data without a dictionary, ragged rows and empty files are reported as failed (r(610)) with a reason.
 - **Stray quotes.** Text files are read with `bindquote(strict)`, so a quoted field may contain the delimiter or a line break. Strict binding also treats one stray unmatched double quote (an inch mark, as in `1,5" screen,10`) as the start of a quoted field, so later rows can fold into one cell with no error. Unless `strictquotes` is given, `convertanything` applies one rule, shared with `combineall` and `cxchangelog`:
@@ -155,6 +155,7 @@ See `help convertanything` for the full reference, including the naming rules, t
 
 ## Changelog
 
+- **1.3.5** (2026-12-27): `cleannames` gives names that become reserved words, such as `IF` and `LONG`, a suffix, and `destring` keeps text that has a `$` between digits.
 - **1.3.4** (2026-12-27): the data in memory stay when no source file is read, and `.raw` files with one column are read.
 - **1.3.3** (2026-12-27): decimals in text files are stored in double precision, and columns of whole numbers too long for a double stay text, with a note.
 - **1.3.2** (2026-12-11): text files that have a header row and no data rows are read once, with or without `destring`.
